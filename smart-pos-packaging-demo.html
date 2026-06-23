@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>恒宝 PayPOS A5 智能POS终端 · 瓦楞盒包装设计演示</title>
+<style>
+  :root {
+    --box-width: 560px;   /* 长 */
+    --box-height: 180px;  /* 高 — 扁平瓦楞盒 */
+    --box-depth: 248px;   /* 深 (厚/宽度) - 增加10% */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0c4a6e 100%);
+    min-height: 100vh; color: #fff; overflow-x: hidden;
+  }
+
+  .header { text-align: center; padding: 24px 20px 6px; }
+  .header h1 {
+    font-size: 1.8rem; font-weight: 700;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; letter-spacing: 2px;
+  }
+  .header p { color: #94a3b8; margin-top: 3px; font-size: 0.85rem; }
+
+  .controls {
+    display: flex; justify-content: center; gap: 7px;
+    flex-wrap: wrap; padding: 12px 20px;
+  }
+  .controls button {
+    padding: 8px 16px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.05); color: #cbd5e1;
+    border-radius: 7px; cursor: pointer; font-size: 0.82rem;
+    font-family: inherit; transition: all 0.3s; backdrop-filter: blur(10px);
+  }
+  .controls button:hover {
+    background: rgba(59,130,246,0.2); border-color: #3b82f6; color: #60a5fa;
+  }
+  .controls button.active {
+    background: rgba(59,130,246,0.25); border-color: #3b82f6; color: #60a5fa;
+  }
+
+  /* ============ 3D SCENE ============ */
+  .scene-container {
+    display: flex; justify-content: center; align-items: center;
+    padding: 24px; perspective: 1400px;
+  }
+  .scene {
+    width: var(--box-width); height: var(--box-height);
+    position: relative; transform-style: preserve-3d;
+    transform: rotateX(-18deg) rotateY(-30deg);
+    transition: transform 0.08s ease-out; cursor: grab;
+  }
+  .scene:active { cursor: grabbing; }
+
+  .face {
+    position: absolute; background: #fff;
+    border: 1px solid #d0d0d0; overflow: hidden;
+  }
+
+  .face-front {
+    width: var(--box-width); height: var(--box-height);
+    transform: translateZ(calc(var(--box-depth) / 2));
+    background: linear-gradient(180deg, #ffffff 0%, #f4f6f9 100%);
+  }
+  .face-back {
+    width: var(--box-width); height: var(--box-height);
+    transform: rotateY(180deg) translateZ(calc(var(--box-depth) / 2));
+    background: #f4f4f4;
+  }
+  .face-right {
+    width: var(--box-depth); height: var(--box-height);
+    transform: rotateY(90deg) translateZ(calc(var(--box-width) - var(--box-depth) / 2));
+    background: #fafafa;
+  }
+  .face-left {
+    width: var(--box-depth); height: var(--box-height);
+    transform: rotateY(-90deg) translateZ(calc(var(--box-depth) / 2));
+    background: #fafafa;
+  }
+  .face-top {
+    width: var(--box-width); height: var(--box-depth);
+    transform: rotateX(90deg) translateZ(calc(var(--box-depth) / 2));
+    background: #ffffff;
+  }
+  .face-bottom {
+    width: var(--box-width); height: var(--box-depth);
+    transform: rotateX(-90deg) translateZ(calc(var(--box-height) - var(--box-depth) / 2));
+    background: #f0f0f0;
+  }
+
+  .section-title {
+    font-size: 0.68rem; font-weight: 700; color: #111;
+    border-bottom: 2px solid #2563eb; padding-bottom: 3px; letter-spacing: 1px;
+  }
+  .small-note { font-size: 0.5rem; color: #aaa; margin-top: auto; }
+
+  /* ===== 正面 FRONT (宽扁布局) ===== */
+  .front-hero {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; gap: 24px; padding: 10px 28px;
+    background: radial-gradient(ellipse at 30% 50%, #fff 0%, #eef1f6 100%);
+  }
+  .front-left {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  }
+  .front-brand-cn {
+    font-size: 0.82rem; color: #2563eb; font-weight: 700;
+    letter-spacing: 3px; margin-bottom: 0;
+  }
+  .front-product {
+    font-size: 1.5rem; font-weight: 800; color: #0a0a0a;
+    letter-spacing: 1px; line-height: 1.1;
+  }
+  .front-type {
+    font-size: 0.7rem; color: #555; font-weight: 600;
+    letter-spacing: 3px; margin-bottom: 8px;
+  }
+  .front-sellpoints {
+    display: flex; gap: 14px; font-size: 0.58rem; color: #555; letter-spacing: 1px;
+  }
+  .front-device {
+    width: 32px; height: 140px;
+    background: linear-gradient(90deg, #2a2a3e 0%, #1c1c2e 50%, #2a2a3e 100%);
+    border-radius: 4px 4px 4px 4px;
+    position: relative; flex-shrink: 0;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  }
+  .front-device-screen {
+    position: absolute; top: 8px; left: 2px; right: 2px;
+    height: 95px;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    border-radius: 2px;
+  }
+  .front-device-printer {
+    position: absolute; bottom: 8px; left: 4px; right: 4px;
+    height: 28px; 
+    background: linear-gradient(180deg, #3a3a4e 0%, #2a2a3e 100%);
+    border-radius: 2px;
+  }
+  .front-device-printer::after {
+    content: '';
+    position: absolute; top: 3px; left: 2px; right: 2px;
+    height: 4px; background: #555; border-radius: 1px;
+  }
+  .front-color-tag {
+    position: absolute; top: 8px; right: 12px;
+    padding: 2px 8px; background: #dc2626; color: #fff;
+    border-radius: 2px; font-size: 0.5rem; letter-spacing: 1px;
+  }
+  .unionpay-badge {
+    position: absolute; bottom: 8px; left: 12px;
+    display: flex; gap: 4px; align-items: center;
+  }
+  .unionpay-icon {
+    width: 18px; height: 18px;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 0.45rem; font-weight: 700;
+  }
+  .front-version {
+    position: absolute; bottom: 8px; right: 12px;
+    font-size: 0.5rem; color: #bbb;
+  }
+
+  /* ===== 背面 BACK ===== */
+  .back-content {
+    padding: 10px 16px; font-size: 0.52rem; color: #333;
+    display: flex; flex-direction: column; gap: 5px; height: 100%;
+  }
+  .back-spec-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 2px 10px; flex: 1;
+  }
+  .back-spec-row {
+    display: flex; flex-direction: column;
+    border-bottom: 1px dotted #ddd; padding: 1px 0;
+  }
+  .back-spec-label { color: #777; font-size: 0.46rem; }
+  .back-spec-value { font-weight: 600; color: #111; font-size: 0.52rem; }
+  .back-cert-row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .back-cert-tag {
+    padding: 1px 5px; border: 1px solid #ddd;
+    border-radius: 2px; font-size: 0.45rem; color: #555;
+  }
+  .back-barcode-row { display: flex; gap: 10px; align-items: flex-end; }
+  .barcode-box { text-align: center; font-size: 0.44rem; color: #888; }
+  .barcode-img {
+    width: 60px; height: 20px; margin-bottom: 1px;
+    background: repeating-linear-gradient(90deg,
+      #111 0px,#111 1.4px,#fff 1.4px,#fff 2px,
+      #111 2px,#111 3.5px,#fff 3.5px,#fff 4.2px,
+      #111 4.2px,#111 5px,#fff 5px,#fff 6.4px);
+  }
+  .qr-sim {
+    width: 20px; height: 20px;
+    background:
+      linear-gradient(#111 1.5px,transparent 1.5px,transparent 4.5px,#111 4.5px,#111 6px,transparent 6px,transparent 9px,#111 9px,#111 10.5px,transparent 10.5px,transparent 14px,#111 14px,#111 15.5px,transparent 15.5px,transparent 18.5px,#111 18.5px),
+      linear-gradient(90deg,#111 1.5px,transparent 1.5px,transparent 4.5px,#111 4.5px,#111 6px,transparent 6px,transparent 9px,#111 9px,#111 10.5px,transparent 10.5px,transparent 14px,#111 14px,#111 15.5px,transparent 15.5px,transparent 18.5px,#111 18.5px);
+    background-size: 20px 20px;
+  }
+  .back-mfr-info { font-size: 0.46rem; color: #888; line-height: 1.4; }
+
+  /* ===== 右侧 RIGHT ===== */
+  .right-content {
+    padding: 10px 12px; font-size: 0.55rem; color: #333;
+    display: flex; flex-direction: column; gap: 5px; height: 100%;
+  }
+  .color-dot {
+    display: inline-block; width: 12px; height: 12px;
+    border-radius: 50%; background: #1c1c2e; border: 2px solid #ddd;
+    vertical-align: middle; margin-right: 3px;
+  }
+  .feature-icon-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .feature-icon {
+    width: 36px; height: 26px; border: 1px solid #ddd;
+    border-radius: 3px; display: flex; align-items: center;
+    justify-content: center; font-size: 0.44rem; color: #666;
+    text-align: center; line-height: 1.2;
+  }
+
+  /* ===== 左侧 LEFT ===== */
+  .left-content {
+    padding: 10px 12px; font-size: 0.55rem; color: #333;
+    display: flex; flex-direction: column; gap: 5px; height: 100%;
+  }
+  .contents-list {
+    list-style: none; flex: 1; font-size: 0.5rem; line-height: 1.7;
+  }
+  .contents-list li {
+    padding: 1px 0; border-bottom: 1px dotted #eee;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .contents-list li::before {
+    content: '✔'; color: #2563eb; font-weight: 700; font-size: 0.5rem;
+  }
+
+  /* ===== 顶面 TOP ===== */
+  .top-content {
+    padding: 10px 18px; display: flex; align-items: center;
+    justify-content: center; height: 100%; gap: 6px; flex-direction: column;
+  }
+  .top-brand { font-size: 0.68rem; letter-spacing: 4px; color: #888; }
+  .top-product { font-size: 0.95rem; font-weight: 700; color: #111; letter-spacing: 2px; }
+  .top-line { width: 32px; height: 2px; background: #2563eb; }
+
+  /* ===== 底面 BOTTOM ===== */
+  .bottom-content {
+    padding: 8px 14px; font-size: 0.48rem; color: #888;
+    display: flex; flex-direction: column; justify-content: center;
+    align-items: center; height: 100%; gap: 2px; text-align: center;
+  }
+  .bottom-certs { display: flex; gap: 6px; margin-bottom: 2px; }
+  .bottom-cert-box {
+    width: 22px; height: 22px; border: 1px solid #ccc;
+    border-radius: 2px; display: flex; align-items: center;
+    justify-content: center; font-size: 0.4rem; color: #999;
+  }
+
+  /* ============ FLAT LAYOUT ============ */
+  .flat-container {
+    display: none; padding: 22px; background: #fff;
+    margin: 14px 24px; border-radius: 12px;
+    box-shadow: 0 16px 45px rgba(0,0,0,0.3);
+  }
+  .flat-container.show { display: block; }
+  .flat-title {
+    text-align: center; color: #1a1a2e; margin-bottom: 14px;
+    font-size: 1rem; letter-spacing: 1px;
+  }
+  .flat-grid {
+    display: grid;
+    grid-template-columns: var(--box-depth) var(--box-width) var(--box-depth);
+    grid-template-rows: var(--box-depth) var(--box-height) var(--box-height) var(--box-depth);
+    gap: 3px; max-width: 1200px; margin: 0 auto;
+    justify-content: center;
+  }
+  .flat-face {
+    border: 2px solid #333; background: #fff;
+    position: relative; min-height: var(--box-height); overflow: hidden;
+  }
+  .flat-label {
+    position: absolute; top: 4px; left: 4px;
+    background: rgba(37,99,235,0.9); color: #fff;
+    padding: 2px 7px; border-radius: 3px;
+    font-size: 0.6rem; font-weight: 700; z-index: 10;
+  }
+  .flat-face.flat-top    { grid-column: 2; grid-row: 1; min-height:200px; }
+  .flat-face.flat-left   { grid-column: 1; grid-row: 2; }
+  .flat-face.flat-front  { grid-column: 2; grid-row: 2; min-height:130px; }
+  .flat-face.flat-right  { grid-column: 3; grid-row: 2; }
+  .flat-face.flat-back   { grid-column: 2; grid-row: 3; min-height:130px; }
+  .flat-face.flat-bottom { grid-column: 2; grid-row: 4; min-height:140px; }
+  .content-guide {
+    margin-top: 40px;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+  .guide-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .guide-item {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #fff;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+  }
+  .guide-label {
+    font-weight: 600;
+    color: #2563eb;
+    min-width: 40px;
+  }
+  .guide-content {
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  /* ============ LEGEND ============ */
+  .legend {
+    max-width: 950px; margin: 24px auto; padding: 18px 26px;
+    background: rgba(255,255,255,0.04); border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(10px);
+  }
+  .legend h3 {
+    font-size: 0.82rem; color: #60a5fa; margin-bottom: 10px; letter-spacing: 2px;
+  }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px;
+  }
+  .legend-item { display: flex; gap: 7px; align-items: flex-start; }
+  .legend-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #3b82f6; margin-top: 4px; flex-shrink: 0;
+  }
+  .legend-item h4 { font-size: 0.72rem; color: #cbd5e1; margin-bottom: 1px; }
+  .legend-item p { font-size: 0.62rem; color: #94a3b8; line-height: 1.5; }
+  .hint {
+    text-align: center; color: #94a3b8; font-size: 0.7rem; padding: 6px;
+  }
+
+  @media (max-width: 900px) {
+    :root { --box-width: 340px; --box-height: 120px; --box-depth: 180px; }
+    .flat-grid { grid-template-columns: 1fr 1fr; }
+    .flat-face.flat-top    { grid-column: 1/3; grid-row: 1; }
+    .flat-face.flat-left   { grid-column: 1; grid-row: 2; }
+    .flat-face.flat-front  { grid-column: 2; grid-row: 2; }
+    .flat-face.flat-right  { grid-column: 1; grid-row: 3; }
+    .flat-face.flat-back   { grid-column: 2; grid-row: 3; }
+    .flat-face.flat-bottom { grid-column: 1/3; grid-row: 4; }
+    .front-hero { flex-direction: column; gap: 8px; }
+    .front-device { width: 90px; height: 95px; }
+    .front-device-screen { height: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📦 瓦楞盒包装设计 · PayPOS A5 智能POS终端</h1>
+  <p>恒宝股份有限公司 | 参考商米/联迪等行业包装规范</p>
+</div>
+
+<div class="controls">
+  <button id="btn-3d" class="active" onclick="switchView('3d')">🎯 3D 旋转</button>
+  <button id="btn-flat" onclick="switchView('flat')">📐 平面展开</button>
+  <span style="color:#555;display:flex;align-items:center;">│</span>
+  <button id="btn-front"  onclick="snapTo('front')">↩ 正面</button>
+  <button id="btn-back"   onclick="snapTo('back')">↪ 背面</button>
+  <button id="btn-left"   onclick="snapTo('left')">⬅ 左侧</button>
+  <button id="btn-right"  onclick="snapTo('right')">➡ 右侧</button>
+  <button id="btn-top"    onclick="snapTo('top')">⬆ 顶面</button>
+  <button id="btn-bottom" onclick="snapTo('bottom')">⬇ 底面</button>
+</div>
+
+<div class="hint">🖱 拖拽旋转 &nbsp;|&nbsp; 键盘 1-6 切面 &nbsp;|&nbsp; 0=3D视图 &nbsp;- =平面展开</div>
+
+<!-- ==================== 3D SCENE ==================== -->
+<div class="scene-container" id="scene3d">
+  <div class="scene" id="box">
+
+    <!-- ===== 正面 FRONT ===== -->
+    <div class="face face-front">
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;padding:10px;gap:8px;">
+        <img src="https://s41.ax1x.com/2026/06/22/pmJNqTP.png" alt="POS logo" style="height:40px;object-fit:contain;"/>
+        <div style="font-size:1.1rem;font-weight:600;color:#333;letter-spacing:2px;">Android POS Terminal</div>
+      </div>
+    </div>
+
+    <!-- ===== 背面 BACK ===== -->
+    <div class="face face-back">
+      <div class="back-content">
+        <div style="display:flex;justify-content:center;align-items:center;height:100%;padding:10px;">
+          <img src="https://s41.ax1x.com/2026/06/22/pmJNOFf.png" alt="POS终端侧面图" style="max-height:140px;max-width:480px;object-fit:contain;"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 右侧面 RIGHT ===== -->
+    <div class="face face-right">
+      <div class="right-content"></div>
+    </div>
+
+    <!-- ===== 左侧面 LEFT ===== -->
+    <div class="face face-left">
+      <div class="left-content" style="padding:12px;">
+        <div style="background:#fff;border-radius:6px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1px solid #e5e7eb;">
+          <div style="font-size:0.55rem;color:#333;margin-bottom:4px;"><span style="color:#777;">型号：</span><span style="font-weight:600;">PayPOS A5</span></div>
+          <div style="font-size:0.55rem;color:#333;margin-bottom:4px;"><span style="color:#777;">配色：</span><span style="font-weight:600;">深黑/Black</span></div>
+          <div style="font-size:0.45rem;color:#333;margin-bottom:8px;"><span style="color:#777;">P/N：</span><span style="font-weight:600;">ABCD-EF-GH-001</span></div>
+          <div style="width:100%;height:20px;background:repeating-linear-gradient(90deg,#111 0px,#111 1.2px,#fff 1.2px,#fff 2px,#111 2px,#111 3.4px,#fff 3.4px,#fff 4.2px,#111 4.2px,#111 5.4px,#fff 5.4px,#fff 6.8px);margin-bottom:3px;"></div>
+          <div style="font-size:0.45rem;color:#666;text-align:left;">SN：12345678910</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 顶面 TOP ===== -->
+    <div class="face face-top" style="padding:0;">
+      <div style="display:flex;flex-direction:column;height:100%;padding:16px;justify-content:center;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div>
+            <img src="https://s41.ax1x.com/2026/06/22/pmJNqTP.png" alt="PayPOS A5" style="height:40px;object-fit:contain;">
+            <div style="width:200px;height:3px;background:#2563eb;margin-top:4px;"></div>
+          </div>
+          <img src="https://s41.ax1x.com/2026/06/22/pmJNbwt.png" alt="恒宝股份" style="height:30px;object-fit:contain;margin-top:-30px;margin-right:-1px;">
+        </div>
+        <div style="flex:0.5;display:flex;align-items:center;justify-content:center;">
+          <div style="font-size:1.8rem;font-weight:700;color:#666;">Android POS Terminal</div>
+        </div>
+        <div style="width:200px;height:3px;background:#2563eb;margin-top:8px;margin-left:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ===== 底面 BOTTOM ===== -->
+    <div class="face face-bottom">
+      <div class="bottom-content" style="display:flex;justify-content:center;align-items:center;height:100%;">
+        <div style="width:42.5%;max-height:75%;background:#fff;border-radius:4px;padding:6px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px #e5e7eb;">
+          <div style="display:flex;flex:1;gap:6px;">
+            <div style="flex:0.9;display:flex;flex-direction:column;align-items:flex-start;">
+              <img src="https://s41.ax1x.com/2026/06/22/pmJNqTP.png" alt="POS logo" style="height:18px;object-fit:contain;margin-bottom:2px;">
+              <div style="margin-top:16px;">
+                <div style="font-size:0.38rem;color:#333;margin-bottom:2px;text-align:left;"><span style="color:#666;">产品名称：</span><span style="font-weight:500;">安卓智能销售点终端</span></div>
+                <div style="font-size:0.36rem;color:#333;margin-bottom:2px;text-align:left;"><span style="color:#666;">型号：</span><span style="font-weight:500;">A5</span></div>
+                <div style="font-size:0.36rem;color:#333;margin-bottom:2px;text-align:left;"><span style="color:#666;">配色：</span><span style="font-weight:500;">深黑/Black</span></div>
+                <div style="font-size:0.36rem;color:#333;margin-bottom:3px;text-align:left;"><span style="color:#666;">输入：</span><span style="font-weight:500;">5V=2A</span></div>
+                <div style="font-size:0.32rem;color:#333;margin-bottom:2px;text-align:left;">恒宝股份有限公司</div>
+                <div style="font-size:0.32rem;color:#666;margin-bottom:3px;text-align:left;">中国制造</div>
+                <div style="width:16px;height:16px;border:1px solid #ddd;border-radius:2px;display:flex;justify-content:center;align-items:center;margin-bottom:2px;">
+                  <span style="font-size:0.2rem;font-weight:700;color:#333;">CCC</span>
+                </div>
+                <div style="font-size:0.28rem;color:#666;text-align:left;">CMIIT ID=XXXX</div>
+              </div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;margin-top:26px;">
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;margin-bottom:3px;">SID：ABCDEFG</div>
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;margin-bottom:3px;">IMEI1：XXXXXXXXXX</div>
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;margin-bottom:3px;">IMEI2：XXXXXXXXXX</div>
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;margin-bottom:3px;">TUSN：XXXXXXXXXX</div>
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;">SN：XXXXXXXXXX</div>
+            </div>
+          </div>
+          <div style="height:2px;background:#2563eb;margin:4px 0;"></div>
+          <div style="display:flex;gap:8px;font-size:0.26rem;color:#666;">
+            <div style="flex:1;">
+              <div style="margin-bottom:1px;">所有信息以实物为准，恒宝保留最终解释权</div>
+              <div>地址：江苏省丹阳市横塘工业区</div>
+            </div>
+            <div style="flex:1;">
+              <div style="margin-bottom:1px;">客服电话：XXXX</div>
+              <div>官网：hengbao.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="content-guide">
+  <div class="guide-title">📦 各面内容说明</div>
+  <div class="guide-grid">
+    <div class="guide-item"><span class="guide-label">正面</span><span class="guide-content">POS Logo，产品类别说明</span></div>
+    <div class="guide-item"><span class="guide-label">背面</span><span class="guide-content">设备外观线形图</span></div>
+    <div class="guide-item"><span class="guide-label">顶面</span><span class="guide-content">公司logo，POS logo，产品类别说明</span></div>
+    <div class="guide-item"><span class="guide-label">底面</span><span class="guide-content">产品信息标签（不需设计，后续生产标签粘贴）</span></div>
+    <div class="guide-item"><span class="guide-label">左侧</span><span class="guide-content">产品信息标签（不需设计，后续生产标签粘贴）</span></div>
+    <div class="guide-item"><span class="guide-label">右侧</span><span class="guide-content">空</span></div>
+  </div>
+</div>
+
+<!-- ==================== FLAT LAYOUT ==================== -->
+<div class="flat-container" id="flatView">
+  <div class="flat-title">📐 瓦楞盒刀版展开图 (Die-cut Layout)</div>
+  <div class="flat-grid">
+
+    <!-- TOP -->
+    <div class="flat-face flat-top">
+      <div class="flat-label">⬆ 顶面 Top</div>
+      <div style="display:flex;flex-direction:column;height:100%;padding:16px;justify-content:center;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div>
+            <img src="https://s41.ax1x.com/2026/06/22/pmJNqTP.png" alt="PayPOS A5" style="height:40px;object-fit:contain;">
+            <div style="width:200px;height:3px;background:#2563eb;margin-top:4px;"></div>
+          </div>
+          <img src="https://s41.ax1x.com/2026/06/22/pmJNbwt.png" alt="恒宝股份" style="height:30px;object-fit:contain;margin-top:-30px;margin-right:-1x;">
+        </div>
+        <div style="flex:0.5;display:flex;align-items:center;justify-content:center;">
+          <div style="font-size:1.8rem;font-weight:700;color:#666;">Android POS Terminal</div>
+        </div>
+        <div style="width:200px;height:3px;background:#2563eb;margin-top:8px;margin-left:auto;"></div>
+      </div>
+    </div>
+
+    <!-- LEFT -->
+    <div class="flat-face flat-left">
+      <div class="flat-label">⬅ 左侧 Left</div>
+      <div style="padding:12px;">
+        <div style="background:#fff;border-radius:6px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1px solid #e5e7eb;">
+          <div style="font-size:0.55rem;color:#333;margin-bottom:4px;text-align:left;"><span style="color:#777;">型号：</span><span style="font-weight:600;">PayPOS A5</span></div>
+          <div style="font-size:0.55rem;color:#333;margin-bottom:4px;text-align:left;"><span style="color:#777;">配色：</span><span style="font-weight:600;">深黑/Black</span></div>
+          <div style="font-size:0.45rem;color:#333;margin-bottom:8px;text-align:left;"><span style="color:#777;">P/N：</span><span style="font-weight:600;">ABCD-EF-GH-001</span></div>
+          <div style="width:100%;height:20px;background:repeating-linear-gradient(90deg,#111 0px,#111 1.2px,#fff 1.2px,#fff 2px,#111 2px,#111 3.4px,#fff 3.4px,#fff 4.2px,#111 4.2px,#111 5.4px,#fff 5.4px,#fff 6.8px);margin-bottom:3px;"></div>
+          <div style="font-size:0.45rem;color:#666;text-align:left;">SN：12345678910</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRONT (宽扁) -->
+    <div class="flat-face flat-front">
+      <div class="flat-label">🔴 正面 Front</div>
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;padding:10px;gap:8px;">
+        <img src="https://s41.ax1x.com/2026/06/22/pmJNqTP.png" alt="POS logo" style="height:36px;object-fit:contain;"/>
+        <div style="font-size:1rem;font-weight:600;color:#333;letter-spacing:2px;">Android POS Terminal</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="flat-face flat-right">
+      <div class="flat-label">➡ 右侧 Right</div>
+      <div></div>
+    </div>
+
+    <!-- BACK (宽扁) -->
+    <div class="flat-face flat-back">
+      <div class="flat-label">🔵 背面 Back</div>
+      <div style="display:flex;justify-content:center;align-items:center;height:100%;padding:10px;">
+        <img src="https://s41.ax1x.com/2026/06/22/pmJNOFf.png" alt="POS终端侧面图" style="max-height:100px;max-width:500px;object-fit:contain;"/>
+      </div>
+    </div>
+
+    <!-- BOTTOM -->
+    <div class="flat-face flat-bottom">
+      <div class="flat-label">⬇ 底面 Bottom</div>
+      <div style="display:flex;justify-content:center;align-items:center;height:100%;">
+        <div style="width:42.5%;max-height:75%;background:#fff;border-radius:4px;padding:6px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px #e5e7eb;">
+          <div style="display:flex;flex:1;gap:6px;">
+            <div style="flex:0.9;display:flex;flex-direction:column;align-items:flex-start;">
+              <img src="https://s41.ax1x.com/2026/06/22/pmJNqTP.png" alt="POS logo" style="height:18px;object-fit:contain;margin-bottom:2px;">
+              <div style="margin-top:16px;">
+                <div style="font-size:0.38rem;color:#333;margin-bottom:2px;text-align:left;"><span style="color:#666;">产品名称：</span><span style="font-weight:500;">安卓智能销售点终端</span></div>
+                <div style="font-size:0.36rem;color:#333;margin-bottom:2px;text-align:left;"><span style="color:#666;">型号：</span><span style="font-weight:500;">A5</span></div>
+                <div style="font-size:0.36rem;color:#333;margin-bottom:2px;text-align:left;"><span style="color:#666;">配色：</span><span style="font-weight:500;">深黑/Black</span></div>
+                <div style="font-size:0.36rem;color:#333;margin-bottom:3px;text-align:left;"><span style="color:#666;">输入：</span><span style="font-weight:500;">5V=2A</span></div>
+                <div style="font-size:0.32rem;color:#333;margin-bottom:2px;text-align:left;">恒宝股份有限公司</div>
+                <div style="font-size:0.32rem;color:#666;margin-bottom:3px;text-align:left;">中国制造</div>
+                <div style="width:16px;height:16px;border:1px solid #ddd;border-radius:2px;display:flex;justify-content:center;align-items:center;margin-bottom:2px;">
+                  <span style="font-size:0.2rem;font-weight:700;color:#333;">CCC</span>
+                </div>
+                <div style="font-size:0.28rem;color:#666;text-align:left;">CMIIT ID=XXXX</div>
+              </div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;margin-top:26px;">
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;margin-bottom:3px;">SID：ABCDEFG</div>
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;margin-bottom:3px;">IMEI1：XXXXXXXXXX</div>
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;margin-bottom:3px;">IMEI2：XXXXXXXXXX</div>
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;margin-bottom:3px;">TUSN：XXXXXXXXXX</div>
+              <div style="width:100%;height:10px;background:repeating-linear-gradient(90deg,#333 0px,#333 0.6px,#fff 0.6px,#fff 1.2px,#333 1.2px,#333 2.2px,#fff 2.2px,#fff 2.8px,#333 2.8px,#333 3.4px,#fff 3.4px,#fff 4px);margin-bottom:2px;"></div>
+              <div style="font-size:0.3rem;color:#333;">SN：XXXXXXXXXX</div>
+            </div>
+          </div>
+          <div style="height:2px;background:#2563eb;margin:4px 0;"></div>
+          <div style="display:flex;gap:8px;font-size:0.26rem;color:#666;">
+            <div style="flex:1;">
+              <div style="margin-bottom:1px;">所有信息以实物为准，恒宝保留最终解释权</div>
+              <div>地址：江苏省丹阳市横塘工业区</div>
+            </div>
+            <div style="flex:1;">
+              <div style="margin-bottom:1px;">客服电话：XXXX</div>
+              <div>官网：hengbao.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+<!-- ==================== LEGEND ==================== -->
+
+</div>
+
+<script>
+  const box = document.getElementById('box');
+  const scene3d = document.getElementById('scene3d');
+  const flatView = document.getElementById('flatView');
+  let isDragging = false, rotX = -18, rotY = -30, startX, startY, startRotX, startRotY;
+
+  function update() { box.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`; }
+
+  box.addEventListener('mousedown', e => {
+    isDragging = true; startX = e.clientX; startY = e.clientY;
+    startRotX = rotX; startRotY = rotY; e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    rotY = startRotY + (e.clientX - startX) * 0.5;
+    rotX = startRotX - (e.clientY - startY) * 0.5;
+    rotX = Math.max(-70, Math.min(70, rotX));
+    update();
+  });
+  document.addEventListener('mouseup', () => isDragging = false);
+  box.addEventListener('touchstart', e => {
+    isDragging = true; startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    startRotX = rotX; startRotY = rotY; e.preventDefault();
+  }, {passive: false});
+  document.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    rotY = startRotY + (e.touches[0].clientX - startX) * 0.5;
+    rotX = startRotX - (e.touches[0].clientY - startY) * 0.5;
+    rotX = Math.max(-70, Math.min(70, rotX));
+    update();
+  }, {passive: false});
+  document.addEventListener('touchend', () => isDragging = false);
+
+  function snapTo(face) {
+    switchView('3d');
+    const s = {front:{rx:0,ry:0},back:{rx:0,ry:180},left:{rx:0,ry:90},right:{rx:0,ry:-90},top:{rx:-90,ry:0},bottom:{rx:90,ry:0}};
+    rotX = s[face].rx; rotY = s[face].ry; update();
+    document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-3d').classList.add('active');
+    const fb = document.getElementById(`btn-${face}`);
+    if (fb) fb.classList.add('active');
+  }
+
+  function switchView(v) {
+    if (v === '3d') {
+      scene3d.style.display = 'flex'; flatView.classList.remove('show');
+      document.getElementById('btn-3d').classList.add('active');
+      document.getElementById('btn-flat').classList.remove('active');
+    } else {
+      scene3d.style.display = 'none'; flatView.classList.add('show');
+      document.getElementById('btn-flat').classList.add('active');
+      document.getElementById('btn-3d').classList.remove('active');
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const k = {'1':'front','2':'back','3':'left','4':'right','5':'top','6':'bottom','f':'front','b':'back','l':'left','r':'right','t':'top'};
+    if (k[e.key.toLowerCase()]) snapTo(k[e.key.toLowerCase()]);
+    if (e.key === '0') switchView('3d');
+    if (e.key === '-' || e.key === '_') switchView('flat');
+  });
+</script>
+
+</body>
+</html>
